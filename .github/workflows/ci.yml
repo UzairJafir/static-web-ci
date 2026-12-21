@@ -1,0 +1,47 @@
+
+# Name shown in GitHub Actions
+name: CI
+
+# When does the workflow run?
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+# What does it do?
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Download project code
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      # Step 2: Install Node.js
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      # Step 3: Check HTML code
+      - name: Static code analysis (HTMLHint)
+        run: npx --yes htmlhint "*.html"
+
+      # Step 4: Run unit tests
+      - name: Unit tests
+        run: node --test script.test.js
+
+      # Step 5: Build website
+      - name: Build website into dist folder
+        run: |
+          mkdir dist
+          cp index.html style.css script.js dist/
+
+      # Step 6: Upload artifact
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: website
+          path: dist/
